@@ -537,30 +537,32 @@ bot.command("enc", async (ctx) => {
 
     // Enkripsi kode menggunakan JsConfuser
     ctx.reply("⚠️ Processing hard code encryption . . .");
+    
+    // Fixed the identifierGenerator function - removed syntax error
+    const identifierGenerator = function () {
+        const originalString = "Powered By Famzy Lee Tech";
+        function removeUnwantedChars(input) {
+            return input.replace(/[^a-zA-Z座Nandokuka素Muzukashī素晴]/g, '');
+        }
+        function randomString(length) {
+            let result = '';
+            const characters = 'ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz';
+            const charactersLength = characters.length;
+            for (let i = 0; i < length; i++) {
+                result += characters.charAt(Math.floor(Math.random() * charactersLength));
+            }
+            return result;
+        }
+        return removeUnwantedChars(originalString) + randomString(2);
+    };
+
     const obfuscatedCode = await JsConfuser.obfuscate(codeBuffer.toString(), {
         target: "node",
         preset: "high",
         compact: true,
         minify: true,
         flatten: true,
-        identifierGenerator: function () {
-            const originalString = 
-            "Powered By Famzy Lee Tech" + 
-            "Powered By Famzy Lee Tech;
-            function removeUnwantedChars(input) {
-                return input.replace(/[^a-zA-Z座Nandokuka素Muzukashī素晴]/g, '');
-            }
-            function randomString(length) {
-                let result = '';
-                const characters = 'ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz';
-                const charactersLength = characters.length;
-                for (let i = 0; i < length; i++) {
-                    result += characters.charAt(Math.floor(Math.random() * charactersLength));
-                }
-                return result;
-            }
-            return removeUnwantedChars(originalString) + randomString(2);
-        },
+        identifierGenerator: identifierGenerator,
         renameVariables: true,
         renameGlobals: true,
         stringEncoding: true,
@@ -585,6 +587,17 @@ bot.command("enc", async (ctx) => {
     // Simpan hasil enkripsi
     const encryptedFilePath = `./@hardenc${fileName}`;
     fs.writeFileSync(encryptedFilePath, obfuscatedCode);
+    
+    // Send the encrypted file back to user
+    await ctx.replyWithDocument({
+        source: encryptedFilePath,
+        filename: `encrypted_${fileName}`
+    });
+    
+    // Clean up temporary files
+    fs.unlinkSync(tempFilePath);
+    fs.unlinkSync(encryptedFilePath);
+});
 
     // Kirim file terenkripsi ke pengguna
     await ctx.replyWithDocument(
